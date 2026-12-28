@@ -1,7 +1,7 @@
 -- Custom Art: the player's own pictures on the phone and around it. The game can only show pictures that are in its folder in a form it
 -- knows, so the Charging Dock puts them there (the addon WoWMobile_ArtData). This app chooses among them and places the frame's buttons.
 local UI = WoWMobile.UI
-local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", color = { .49, .184, .271 }, version = "0.3", author = "WoW Mobile", tablet = true,
+local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", color = { .49, .184, .271 }, version = "0.4", author = "WoW Mobile", tablet = true,
 	onClose = function() WoWMobile:ShowButtonHandles(false) WoWMobile:HighlightFrame(false) end })
 app:SetTabs({ { screen = "main", label = "Background", glyph = "image" }, { screen = "frame", label = "Frame", glyph = "phone" }, { screen = "buttons", label = "Buttons", glyph = "circle" }, { screen = "font", label = "Font", glyph = "text" } })
 
@@ -13,28 +13,31 @@ end
 WoWMobile:RegisterFont({ id = "wow", name = "World of Warcraft", regular = "Fonts\\FRIZQT__.TTF", cyrillic = false, fit = true }) -- the game's own, as it comes
 
 -- what the dock brought
-local mine = { walls = 0, frames = 0 }
 do
 	local load = C_AddOns and C_AddOns.LoadAddOn or LoadAddOn
 	if load then pcall(load, "WoWMobile_ArtData") end
 	local D, AT = rawget(_G, "WoWMobile_ArtData"), "Interface\\AddOns\\WoWMobile_ArtData\\"
 	if type(D) == "table" and D.v == 1 then
 		for _, e in ipairs(D.walls or {}) do
-			if pcall(WoWMobile.RegisterWallpaper, WoWMobile, { id = "art-" .. e.id, name = e.name, file = AT .. e.file, width = e.w, height = e.h }) then mine.walls = mine.walls + 1 end
+			pcall(WoWMobile.RegisterWallpaper, WoWMobile, { id = "art-" .. e.id, name = e.name, file = AT .. e.file, width = e.w, height = e.h })
+		end
+		for _, e in ipairs(D.fonts or {}) do -- measured by the dock
+			local function file(n) return type(n) == "string" and AT .. n or nil end
+			pcall(WoWMobile.RegisterFont, WoWMobile, { id = "art-" .. tostring(e.id), name = e.name, regular = file(e.regular), medium = file(e.medium), bold = file(e.bold), cyrillic = e.cyrillic })
 		end
 		for _, e in ipairs(D.frames or {}) do
-			if pcall(WoWMobile.RegisterModel, WoWMobile, { id = "art-" .. e.id, name = e.name, file = AT .. e.file, mask = e.mask and AT .. e.mask or nil, width = e.w, height = e.h, screen = e.screen, corner = e.corner }) then mine.frames = mine.frames + 1 end
+			pcall(WoWMobile.RegisterModel, WoWMobile, { id = "art-" .. e.id, name = e.name, file = AT .. e.file, mask = e.mask and AT .. e.mask or nil, width = e.w, height = e.h, screen = e.screen, corner = e.corner })
 		end
 	end
 end
 
-local function howTo(s, what)
+local function howTo(s, what, thing)
 	local W = s.body:GetWidth() - 32
 	local f = CreateFrame("Frame", nil, s.body)
 	UI.Box(f, 14, "surface")
 	local head = UI.Text(f, "Add your own " .. what, { size = 15, weight = "bold", width = W - 32 })
 	head:SetPoint("TOPLEFT", f, "TOPLEFT", 16, -14)
-	local text = UI.Text(f, "1. Open the Charging Dock on your computer.\n2. Choose Custom Art, then add a picture.\n3. Restart the game. It only finds new pictures when it starts.", { size = 13, color = "sub", width = W - 32, lines = 9 })
+	local text = UI.Text(f, "1. Open the Charging Dock on your computer.\n2. Choose Custom Art, then add " .. (thing or "a picture") .. ".\n3. Restart the game. It only finds new files when it starts.", { size = 13, color = "sub", width = W - 32, lines = 9 })
 	text:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -8)
 	f:SetSize(W, 48 + text:GetStringHeight() + 16)
 	return s:Add(f, 14)
@@ -202,7 +205,9 @@ app:AddScreen("font", { title = "Font", build = function(body)
 	local W = body:GetWidth() - 32
 	local rows = {}
 	s:Paragraph("For the whole phone and every app on it. Each one is sized so that everything still fits.")
-	for _, f in ipairs(WoWMobile:GetFonts()) do
+	local fonts = {}
+	for own = 1, 2 do for _, f in ipairs(WoWMobile:GetFonts()) do if (f.id:find("^art%-") ~= nil) == (own == 1) then fonts[#fonts + 1] = f end end end -- the player's own first
+	for _, f in ipairs(fonts) do
 		local b = CreateFrame("Button", nil, s.body)
 		b:SetSize(W, 66)
 		b.ring = CreateFrame("Frame", nil, b)
@@ -225,6 +230,7 @@ app:AddScreen("font", { title = "Font", build = function(body)
 		rows[#rows + 1] = s:Add(b, 10)
 	end
 	if #rows < 2 then s:Paragraph("These fonts don't have the letters of your game's language, so the phone uses the game's own.") end
+	howTo(s, "font", "a .ttf file")
 	function body.Draw()
 		local on = WoWMobile:GetLook().font
 		for _, b in ipairs(rows) do b.ring:SetShown(b.id == on) b.check:SetShown(b.id == on) end

@@ -4,7 +4,7 @@ Your own art on your [WoW Mobile](https://github.com/boyaloxer/wow-mobile) phone
 
 - **Backgrounds.** Any picture. Zoom it, move it, make it darker.
 - **Frames.** A picture with a hole for the screen becomes your phone. The screen takes the shape of the hole: slim, wide or odd.
-- **Fonts.** Eleven for the whole phone, each sized so that everything still fits.
+- **Fonts.** Eleven for the whole phone, and any .ttf of your own. Each is sized so that everything still fits.
 - **Buttons.** Drag the side button and the home button where you want them, on any phone. Make them invisible to lay them over buttons in your art.
 
 ## How to add a picture
@@ -14,6 +14,11 @@ Your own art on your [WoW Mobile](https://github.com/boyaloxer/wow-mobile) phone
 2. In the Charging Dock open **Custom Art** and add your pictures. It turns them into what the game can show. They stay on your computer.
 3. Restart WoW. The game only finds new pictures when it starts.
 4. On your phone, open Custom Art and choose.
+
+### Fonts
+
+Add a `.ttf` file in the Charging Dock under **Custom Art**. It is measured and sized to fit the phone. If the font comes in more weights, add its medium
+and bold files too: they are put together by themselves. It needs all the usual letters, digits and signs. `.otf` files don't work.
 
 ## Sizes
 
