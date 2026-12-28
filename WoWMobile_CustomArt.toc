@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: WoW Mobile: Custom Art
+## Notes: Your own pictures behind the screen, your own frame around it, and its buttons where you want them. The Charging Dock brings the pictures in.
+## Version: 0.1
+## X-License: GPL-2.0-only
+## Dependencies: WoWMobile
+## IconTexture: Interface\AddOns\WoWMobile_CustomArt\icon
+
+CustomArt.lua

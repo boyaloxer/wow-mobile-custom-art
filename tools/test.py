@@ -1,0 +1,28 @@
+"""Checks of Custom Art, in the phone's simulated WoW. python3 tools/test.py
+It needs the phone's repository (wow-mobile) beside this one, or its place in WOWMOBILE."""
+import os, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+PHONE = os.environ.get("WOWMOBILE") or os.path.join(ROOT, "..", "wow-mobile")
+sys.path.insert(0, os.path.join(PHONE, "tools", "sim"))
+import sim
+from sim import Sim
+sim.PLACES.update({"WoWMobile_CustomArt": ROOT, "WoWMobile_ArtData": tempfile.mkdtemp()}); done = 0
+def check(s, what, code=None):
+    global done
+    if code is not None: assert s.lua.eval(code), f"FAILED: {what}   ({code})\n" + "\n".join(s.errors())
+    assert not s.errors(), f"FAILED: {what}: Lua errors\n" + "\n".join(s.errors())
+    done += 1; print("ok  ", what)
+AD = ("WoWMobile", "WoWMobile_CustomArt"); ON = "WoWMobileDB={phone={welcomed=true,logins=9}} "
+DATA = "WoWMobile_ArtData={v=1,walls={{id='a1',name='Glow',file='w1',w=1600,h=900},{id='bad one!',file=3}},frames={{id='b1',name='Bark',file='f1',mask='f1m',w=1000,h=1500,screen={240,220,760,1200},corner=70},{id='b2',name='Broken',file='f2',w=10,h=10,screen={}}}} "
+s = Sim(saved=ON, addons=AD); s.do("P.Phone.OpenApp('customart') SIM.go(1) L=function() return WoWMobile:GetLook() end")
+check(s, "with nothing added it says how", "SIM.find('Add your own picture')"); s.do("SIM.press('Frame') SIM.go(.5)"); check(s, "also for frames", "SIM.find('Add your own frame') and not SIM.find('Back to a built-in one')")
+s.do("SIM.press('Buttons') SIM.go(.5)"); check(s, "buttons of a built-in phone can be moved too", "P.Phone.parts.handles.side:IsShown() and not P.Phone.parts.handles.home:IsShown()")
+s = Sim(saved=ON + DATA, addons=AD); s.do("P.Phone.OpenApp('customart') SIM.go(1) L=function() return WoWMobile:GetLook() end"); check(s, "the player's pictures come first, broken ones are left out", "WoWMobile:GetWallpapers()[5].id=='art-a1' and #WoWMobile:GetWallpapers()==5 and SIM.find('Glow')")
+s.do("SIM.press('Glow') SIM.go(.2)"); check(s, "one click and it is behind the home screen", "L().wallpaper=='art-a1' and L().lockWallpaper==nil")
+s.do("SIM.press('Lock screen') SIM.go(.2)"); check(s, "the lock screen may have its own, and says when it is off", "SIM.find('Same') and SIM.find('The lock screen is off. You can turn it on in Settings.')"); s.do("SIM.press('Tide') SIM.go(.2)"); check(s, "another there", "L().lockWallpaper=='tide' and L().wallpaper=='art-a1'"); s.do("SIM.press('Same') SIM.go(.2)"); check(s, "and the same again", "L().lockWallpaper==nil")
+s.do("P.Set('model','slate') SIM.go(.5) SIM.press('Frame') SIM.go(.5) SIM.press('Bark') SIM.go(1.5)"); check(s, "a frame, and the page is still open", "L().model=='art-b1' and P.apps.customart:CurrentScreen()=='frame' and SIM.find('Back to a built-in one')")
+s.do("SIM.press('Buttons') SIM.go(.5) SIM.press('Invisible') SIM.go(.2)"); check(s, "its buttons can be turned on, with a handle", "P.Phone.parts.handles.on and (WoWMobile:GetButtons().side.look=='clear' or WoWMobile:GetButtons().home.look=='clear')")
+s.do("WoWMobile:SetButton('home',{look='drawn'}) local h=P.Phone.parts.handles.home local l,b,r,t=h:Rect() y0=WoWMobile:GetButtons().home.y SIM.cursor={(l+r)/2,(b+t)/2} SIM.down=true SIM.run(h,'OnMouseDown','LeftButton') SIM.go(.1) SIM.cursor={(l+r)/2+20,(b+t)/2+20} SIM.go(.1) SIM.down=false SIM.go(.1)"); check(s, "and dragged", "WoWMobile:GetButtons().home.y<y0-.01 and WoWMobile:GetButtons().home.x>.5")
+s.do("SIM.press('Put them back') SIM.go(.2)"); check(s, "and put back", "WoWMobile:GetButtons().home.look=='off'"); s.do("WoWMobile:SetButton('side',{look='drawn'}) P.Phone.GoHome() SIM.go(1)"); check(s, "the handles go with the page", "not P.Phone.parts.handles.side:IsShown()")
+s.do("P.Phone.OpenApp('customart','frame') SIM.go(1) SIM.press('Back to a built-in one') SIM.go(1.5)"); check(s, "back to the phone it was before", "L().model=='slate'")
+print(done, "checks passed")
