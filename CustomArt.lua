@@ -1,9 +1,16 @@
 -- Custom Art: the player's own pictures on the phone and around it. The game can only show pictures that are in its folder in a form it
 -- knows, so the Charging Dock puts them there (the addon WoWMobile_ArtData). This app chooses among them and places the frame's buttons.
 local UI = WoWMobile.UI
-local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", color = { .49, .184, .271 }, version = "0.2", author = "WoW Mobile", tablet = true,
+local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", color = { .49, .184, .271 }, version = "0.3", author = "WoW Mobile", tablet = true,
 	onClose = function() WoWMobile:ShowButtonHandles(false) WoWMobile:HighlightFrame(false) end })
-app:SetTabs({ { screen = "main", label = "Background", glyph = "image" }, { screen = "frame", label = "Frame", glyph = "phone" }, { screen = "buttons", label = "Buttons", glyph = "circle" } })
+app:SetTabs({ { screen = "main", label = "Background", glyph = "image" }, { screen = "frame", label = "Frame", glyph = "phone" }, { screen = "buttons", label = "Buttons", glyph = "circle" }, { screen = "font", label = "Font", glyph = "text" } })
+
+-- The fonts. tools/make_fonts.py gave each the same measure, so any of them fits everywhere on the phone.
+for _, f in ipairs({ { "rounded", "Rounded" }, { "book", "Book" }, { "tale", "Tale" }, { "gothic", "Gothic", false }, { "comic", "Comic", false }, { "hand", "Handwriting" }, { "pixel", "Terminal", false }, { "mono", "Typewriter", false }, { "clear", "Easy to read", false } }) do
+	local at = "Interface\\AddOns\\WoWMobile_CustomArt\\Fonts\\" .. f[1]
+	WoWMobile:RegisterFont({ id = f[1], name = f[2], regular = at .. "-Regular.ttf", medium = at .. "-Medium.ttf", bold = at .. "-Bold.ttf", cyrillic = f[3] })
+end
+WoWMobile:RegisterFont({ id = "wow", name = "World of Warcraft", regular = "Fonts\\FRIZQT__.TTF", cyrillic = false, fit = true }) -- the game's own, as it comes
 
 -- what the dock brought
 local mine = { walls = 0, frames = 0 }
@@ -186,3 +193,41 @@ app:AddScreen("buttons", { title = "Buttons", build = function(body)
 		s:Layout()
 	end
 end, onShow = function(body) body.Draw() WoWMobile:ShowButtonHandles(true) end, onHide = function() WoWMobile:ShowButtonHandles(false) end })
+
+---------------------------------------------------------------------------
+-- The letters on every page
+---------------------------------------------------------------------------
+app:AddScreen("font", { title = "Font", build = function(body)
+	local s = UI.Scroll(body)
+	local W = body:GetWidth() - 32
+	local rows = {}
+	s:Paragraph("For the whole phone and every app on it. Each one is sized so that everything still fits.")
+	for _, f in ipairs(WoWMobile:GetFonts()) do
+		local b = CreateFrame("Button", nil, s.body)
+		b:SetSize(W, 66)
+		b.ring = CreateFrame("Frame", nil, b)
+		b.ring:SetPoint("TOPLEFT", -2, 2) b.ring:SetPoint("BOTTOMRIGHT", 2, -2)
+		b.ring:SetFrameLevel(math.max(0, b:GetFrameLevel() - 1))
+		UI.Box(b.ring, 16, "accent")
+		UI.Box(b, 14, "surface")
+		local name = UI.Text(b, f.name, { size = 17, weight = "bold", width = W - 70 })
+		WoWMobile:PaintFont(name, f.id, 17, "bold")
+		name:SetPoint("TOPLEFT", b, "TOPLEFT", 16, -12)
+		local line = UI.Text(b, "", { size = 13, color = "sub", width = W - 32 })
+		WoWMobile:PaintFont(line, f.id, 13)
+		line:SetText("Black Lotus, 160g 71s, up 13.0% today")
+		line:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 16, 13)
+		b.check = UI.Glyph(b, "check", 18, "accent")
+		b.check:SetPoint("TOPRIGHT", b, "TOPRIGHT", -14, -12)
+		b:RegisterForClicks("LeftButtonUp")
+		b:SetScript("OnClick", function() app:PlaySound("tap") WoWMobile:SetLook({ font = f.id }) if app:IsOpen() then body.Draw() end end)
+		b.id = f.id
+		rows[#rows + 1] = s:Add(b, 10)
+	end
+	if #rows < 2 then s:Paragraph("These fonts don't have the letters of your game's language, so the phone uses the game's own.") end
+	function body.Draw()
+		local on = WoWMobile:GetLook().font
+		for _, b in ipairs(rows) do b.ring:SetShown(b.id == on) b.check:SetShown(b.id == on) end
+	end
+	body.rows = rows
+end, onShow = function(body) body.Draw() end })

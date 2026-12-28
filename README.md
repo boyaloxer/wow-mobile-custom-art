@@ -4,6 +4,7 @@ Your own art on your [WoW Mobile](https://github.com/boyaloxer/wow-mobile) phone
 
 - **Backgrounds.** Any picture. Zoom it, move it, make it darker.
 - **Frames.** A picture with a hole for the screen becomes your phone. The screen takes the shape of the hole: slim, wide or odd.
+- **Fonts.** Eleven for the whole phone, each sized so that everything still fits.
 - **Buttons.** Drag the side button and the home button where you want them, on any phone. Make them invisible to lay them over buttons in your art.
 
 ## How to add a picture
@@ -77,4 +78,6 @@ A painted button works once you lay an invisible one over it, on your phone unde
 This app only uses what every addon can: see *Backgrounds, frames and buttons* in the phone's
 [DEVELOPERS.md](https://github.com/boyaloxer/wow-mobile/blob/main/DEVELOPERS.md). `python3 tools/test.py` checks it in a simulated game.
 
-License: GPL-2.0-only.
+License: GPL-2.0-only. The fonts in `Fonts/` are changed versions of Nunito, Lora, Alegreya, Grenze Gotisch, Comic Neue, Caveat, VT323,
+Inconsolata and Atkinson Hyperlegible, each under the SIL Open Font License beside it. `tools/make_fonts.py` makes them: it only changes their scale
+and line heights, so that each takes the room Inter takes.
