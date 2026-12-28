@@ -1,8 +1,8 @@
 -- Custom Art: the player's own pictures on the phone and around it. The game can only show pictures that are in its folder in a form it
 -- knows, so the Charging Dock puts them there (the addon WoWMobile_ArtData). This app chooses among them and places the frame's buttons.
 local UI = WoWMobile.UI
-local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", color = { .49, .184, .271 }, version = "0.1", author = "WoW Mobile", tablet = true,
-	onClose = function() WoWMobile:ShowButtonHandles(false) end })
+local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", color = { .49, .184, .271 }, version = "0.2", author = "WoW Mobile", tablet = true,
+	onClose = function() WoWMobile:ShowButtonHandles(false) WoWMobile:HighlightFrame(false) end })
 app:SetTabs({ { screen = "main", label = "Background", glyph = "image" }, { screen = "frame", label = "Frame", glyph = "phone" }, { screen = "buttons", label = "Buttons", glyph = "circle" } })
 
 -- what the dock brought
@@ -123,42 +123,45 @@ end, onShow = function(body) body.Draw() end })
 ---------------------------------------------------------------------------
 -- Around it
 ---------------------------------------------------------------------------
+-- The one in use is marked in the list, and lights up around the page.
 app:AddScreen("frame", { title = "Frame", build = function(body)
 	local s = UI.Scroll(body)
-	local function own() local l = {} for _, m in ipairs(WoWMobile:GetModels()) do if m.own then l[#l + 1] = m end end return l end
-	local function isOwn(id) for _, m in ipairs(own()) do if m.id == id then return true end end return false end
-	local frames = grid(s, 102, 150, function()
-		local l = {}
-		for i, m in ipairs(own()) do
-			l[i] = { id = m.id, name = m.name, paint = function(t, w, h)
-				local k = math.min(w, h * m.ratio)
-				t:SetSize(k, k / m.ratio)
-				t:SetTexture(m.file)
-			end }
+	local function pictures(which)
+		return function()
+			local l = {}
+			for _, m in ipairs(WoWMobile:GetModels()) do
+				if m.own == which then
+					l[#l + 1] = { id = m.id, name = m.name, paint = function(t, w, h)
+						local k = math.min(w, h * m.ratio)
+						t:SetSize(k, k / m.ratio)
+						t:SetTexture(m.file)
+					end }
+				end
+			end
+			return l
 		end
-		return l
-	end, function() return WoWMobile:GetLook().model end, function(id)
-		local was = WoWMobile:GetLook().model
-		if not isOwn(was) then app.db.before = was end
+	end
+	local function now() return WoWMobile:GetLook().model end
+	local function choose(id)
 		WoWMobile:SetLook({ model = id })
 		body.Draw()
-	end)
-	local off = s:Add(UI.Button(s.body, { text = "Back to a built-in one", style = "soft", onClick = function()
-		WoWMobile:SetLook({ model = app.db.before or "halo" })
-		if app:IsOpen() then body.Draw() end
-	end }), 16)
+		WoWMobile:HighlightFrame()
+	end
+	local head = s:Heading("Yours")
+	local own = grid(s, 102, 150, pictures(true), now, choose)
 	local tip = s:Paragraph("Does your frame have buttons in its art? Under Buttons you can lay invisible ones over them, so they work.")
+	s:Heading("Built in")
+	local built = grid(s, 102, 150, pictures(false), now, choose)
 	howTo(s, "frame")
 	s:Paragraph("Best is a PNG with a see-through hole for the screen. The hole can have any shape. With another picture you draw the screen's place yourself in the Charging Dock.")
 	function body.Draw()
-		local on = isOwn(WoWMobile:GetLook().model)
-		frames:SetShown(#own() > 0)
-		frames:Draw()
-		off:SetShown(on)
-		tip:SetShown(on)
+		local any = #pictures(true)() > 0
+		for _, x in ipairs({ head, own, tip }) do x:SetShown(any) end
+		own:Draw()
+		built:Draw()
 		s:Layout()
 	end
-end, onShow = function(body) body.Draw() end })
+end, onShow = function(body) body.Draw() WoWMobile:HighlightFrame() end, onHide = function() WoWMobile:HighlightFrame(false) end })
 
 ---------------------------------------------------------------------------
 -- The two buttons on the frame
