@@ -1,7 +1,7 @@
 -- Custom Art: the player's own pictures on the phone and around it. The game can only show pictures that are in its folder in a form it
 -- knows, so the Charging Dock puts them there (the addon WoWMobile_ArtData). This app chooses among them and places the frame's buttons.
 local UI = WoWMobile.UI
-local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", mark = "Interface\\AddOns\\WoWMobile_CustomArt\\mark", marks = true, color = { .49, .184, .271 }, version = "0.8", author = "WoW Mobile", tablet = true,
+local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", mark = "Interface\\AddOns\\WoWMobile_CustomArt\\mark", marks = true, color = { .49, .184, .271 }, version = "0.9", author = "WoW Mobile", tablet = true,
 	onClose = function() WoWMobile:ShowButtonHandles(false) WoWMobile:HighlightFrame(false) end })
 app:SetTabs({ { screen = "main", label = "Background", glyph = "image" }, { screen = "frame", label = "Frame", glyph = "phone" }, { screen = "buttons", label = "Buttons", glyph = "circle" }, { screen = "font", label = "Font", glyph = "text" } })
 
@@ -35,7 +35,7 @@ end
 local function howTo(s, what, thing)
 	local W = s.body:GetWidth() - 32
 	local f = CreateFrame("Frame", nil, s.body)
-	UI.Box(f, 14, "surface")
+	UI.Box(f, 20, "surface")
 	local head = UI.Text(f, "Add your own " .. what, { size = 15, weight = "bold", width = W - 32 })
 	head:SetPoint("TOPLEFT", f, "TOPLEFT", 16, -14)
 	local text = UI.Text(f, "1. Open the Charging Dock on your computer.\n2. Choose Custom Art, then add " .. (thing or "a picture") .. ".\n3. Restart the game. It only finds new files when it starts.", { size = 13, color = "sub", width = W - 32, lines = 9 })
@@ -43,11 +43,12 @@ local function howTo(s, what, thing)
 	f:SetSize(W, 48 + text:GetStringHeight() + 16)
 	return s:Add(f, 14)
 end
--- pictures side by side. list() -> { { id, name, paint(texture, w, h) }, ... }
-local function grid(s, w, h, list, chosen, choose)
-	local W = s.body:GetWidth() - 32
-	local across = math.floor((W + 10) / (w + 10))
-	local gap = across > 1 and math.min(16, (W - across * w) / (across - 1)) or 0
+-- pictures side by side, over the whole width. list() -> { { id, name }, ... }
+-- make(tile, w, h) -> what shows one, with :Set(id) and :Choose(on)
+local function grid(s, across, high, make, list, chosen, choose)
+	local W, GAP = s.body:GetWidth() - 32, 10
+	local w = (W - GAP * (across - 1)) / across
+	local h = high or math.floor(w * 2.1)
 	local f, tiles = CreateFrame("Frame", nil, s.body), {}
 	f:SetSize(W, 1)
 	function f:Draw()
@@ -57,18 +58,11 @@ local function grid(s, w, h, list, chosen, choose)
 			if e and not t then
 				t = CreateFrame("Button", nil, f)
 				t:SetSize(w, h + 24)
-				t:SetPoint("TOPLEFT", f, "TOPLEFT", (i - 1) % across * (w + gap), -math.floor((i - 1) / across) * (h + 36))
-				local back = CreateFrame("Frame", nil, t)
-				back:SetPoint("TOPLEFT") back:SetPoint("TOPRIGHT") back:SetHeight(h)
-				UI.Box(back, 12, "surface")
-				t.ring = CreateFrame("Frame", nil, t)
-				t.ring:SetPoint("TOPLEFT", -3, 3) t.ring:SetPoint("TOPRIGHT", 3, 3) t.ring:SetHeight(h + 6)
-				t.ring:SetFrameLevel(math.max(0, t:GetFrameLevel() - 1))
-				UI.Ring(t.ring, 14)
-				t.pic = back:CreateTexture(nil, "ARTWORK")
-				t.pic:SetPoint("CENTER")
+				t:SetPoint("TOPLEFT", f, "TOPLEFT", (i - 1) % across * (w + GAP), -math.floor((i - 1) / across) * (h + 36))
+				t.pic = make(t, w, h)
+				t.pic:SetPoint("TOPLEFT", t, "TOPLEFT", 0, 0)
 				t.name = UI.Text(t, "", { size = 12, justify = "CENTER", width = w })
-				t.name:SetPoint("BOTTOM", t, "BOTTOM", 0, 2)
+				t.name:SetPoint("BOTTOM", t, "BOTTOM", 0, 1)
 				t:RegisterForClicks("LeftButtonUp")
 				t:SetScript("OnClick", function() app:PlaySound("tap") choose(t.e.id) end)
 				tiles[i] = t
@@ -76,15 +70,26 @@ local function grid(s, w, h, list, chosen, choose)
 			t:SetShown(e ~= nil)
 			if e then
 				t.e = e
-				e.paint(t.pic, w - 6, h - 6)
+				t.pic:Set(e.pic or e.id)
+				t.pic:Choose(e.id == on)
 				t.name:SetText(e.name)
 				UI.Paint(t.name, "SetTextColor", e.id == on and "text" or "sub")
-				t.ring:SetShown(e.id == on)
 			end
 		end
 		self:SetHeight(math.max(1, math.ceil(#l / across) * (h + 36) - 12))
 	end
-	return s:Add(f, 16)
+	return s:Add(f, 14)
+end
+local function wallTile(parent, w, h) local p = UI.WallTile(parent, w, h) p.Set = p.SetWall return p end
+local function modelTile(parent, w, h)
+	local p = CreateFrame("Frame", nil, parent)
+	p:SetSize(w, h)
+	UI.Box(p, 14, "surface")
+	local ring, pic = UI.Ring(p, 14), UI.Model(p, w - 16, h - 18)
+	pic:SetPoint("CENTER")
+	function p:Set(id) pic:SetModel(id) end
+	function p:Choose(on) ring:SetShown(on) end
+	return p
 end
 
 ---------------------------------------------------------------------------
@@ -96,11 +101,11 @@ app:AddScreen("main", { title = "Custom Art", build = function(body)
 	local where = "home"
 	s:Add(UI.Segment(s.body, { width = W, options = { { "home", "Home screen" }, { "lock", "Lock screen" } }, get = function() return where end, set = function(v) where = v body.Draw() end }), 4)
 	local function used() local l = WoWMobile:GetLook() if where == "home" then return l.wallpaper end return l.lockWallpaper or false end
-	local function paint(id) return function(t, w, h) t:SetSize(w, h) WoWMobile:PaintWallpaper(t, id, w, h) end end
-	local pics = grid(s, 74, 150, function()
+	local across = math.floor((W + 10) / 82)
+	local pics = grid(s, across, nil, wallTile, function()
 		local l = {}
-		if where == "lock" then l[1] = { id = false, name = "Same", paint = paint(WoWMobile:GetLook().wallpaper) } end
-		for own = 1, 2 do for _, e in ipairs(WoWMobile:GetWallpapers()) do if e.own == (own == 1) then l[#l + 1] = { id = e.id, name = e.name, paint = paint(e.id) } end end end
+		if where == "lock" then l[1] = { id = false, name = "Same", pic = WoWMobile:GetLook().wallpaper } end
+		for own = 1, 2 do for _, e in ipairs(WoWMobile:GetWallpapers()) do if e.own == (own == 1) then l[#l + 1] = { id = e.id, name = e.name } end end end
 		return l
 	end, used, function(id)
 		if where == "home" then WoWMobile:SetLook({ wallpaper = id }) else WoWMobile:SetLook({ lockWallpaper = id }) end
@@ -142,11 +147,7 @@ app:AddScreen("frame", { title = "Frame", build = function(body)
 			local l = {}
 			for _, m in ipairs(WoWMobile:GetModels()) do
 				if m.own == which then
-					l[#l + 1] = { id = m.id, name = m.name, paint = function(t, w, h)
-						local k = math.min(w, h * m.ratio)
-						t:SetSize(k, k / m.ratio)
-						t:SetTexture(m.file)
-					end }
+					l[#l + 1] = { id = m.id, name = m.name }
 				end
 			end
 			return l
@@ -158,11 +159,12 @@ app:AddScreen("frame", { title = "Frame", build = function(body)
 		body.Draw()
 		WoWMobile:HighlightFrame()
 	end
+	local across = math.floor((body:GetWidth() - 22) / 112)
 	local head = s:Heading("Yours")
-	local own = grid(s, 102, 150, pictures(true), now, choose)
+	local own = grid(s, across, 156, modelTile, pictures(true), now, choose)
 	local tip = s:Paragraph("Does your frame have buttons in its art? Under Buttons you can lay invisible ones over them, so they work.")
 	s:Heading("Built in")
-	local built = grid(s, 102, 150, pictures(false), now, choose)
+	local built = grid(s, across, 156, modelTile, pictures(false), now, choose)
 	howTo(s, "frame")
 	s:Paragraph("Best is a PNG with a see-through hole for the screen. The hole can have any shape. With another picture you draw the screen's place yourself in the Charging Dock.")
 	function body.Draw()
@@ -186,14 +188,15 @@ app:AddScreen("buttons", { title = "Buttons", build = function(body)
 		s:Heading(b[2])
 		local look = s:Add(UI.Segment(s.body, { width = W, options = { { "drawn", "Shown" }, { "clear", "Invisible" }, { "off", "Off" } }, get = function() return WoWMobile:GetButtons()[b[1]].look end, set = function(v) WoWMobile:SetButton(b[1], { look = v }) body.Draw() end }), 6)
 		s:Paragraph(b[3])
-		local size = s:Add(UI.Slider(s.body, { min = .5, max = 2.5, width = W - 8, get = function() return WoWMobile:GetButtons()[b[1]].size end, set = function(v) WoWMobile:SetButton(b[1], { size = v }) end }), 8, 20)
-		body.all[#body.all + 1] = { b[1], look, size }
+		local name = s:Heading("Size")
+		local size = s:Add(UI.Slider(s.body, { min = .5, max = 2.5, width = W - 8, get = function() return WoWMobile:GetButtons()[b[1]].size end, set = function(v) WoWMobile:SetButton(b[1], { size = v }) end }), 4, 20)
+		body.all[#body.all + 1] = { b[1], look, size, name }
 	end
 	s:Add(UI.Button(s.body, { text = "Put them back", style = "soft", onClick = function() WoWMobile:SetButton("side") WoWMobile:SetButton("home") body.Draw() end }), 20)
 	s:Paragraph("Invisible buttons still work. Use them over buttons that are part of your art.")
 	function body.Draw()
 		local now = WoWMobile:GetButtons()
-		for _, e in ipairs(body.all) do e[2]:Refresh() e[3]:Refresh() e[3]:SetShown(now[e[1]].look ~= "off") end
+		for _, e in ipairs(body.all) do e[2]:Refresh() e[3]:Refresh() for i = 3, 4 do e[i]:SetShown(now[e[1]].look ~= "off") end end
 		s:Layout()
 	end
 end, onShow = function(body) body.Draw() WoWMobile:ShowButtonHandles(true) end, onHide = function() WoWMobile:ShowButtonHandles(false) end })
@@ -212,10 +215,9 @@ app:AddScreen("font", { title = "Font", build = function(body)
 		local b = CreateFrame("Button", nil, s.body)
 		b:SetSize(W, 66)
 		b.ring = CreateFrame("Frame", nil, b)
-		b.ring:SetPoint("TOPLEFT", -2, 2) b.ring:SetPoint("BOTTOMRIGHT", 2, -2)
-		b.ring:SetFrameLevel(math.max(0, b:GetFrameLevel() - 1))
-		UI.Ring(b.ring, 16)
-		UI.Box(b, 14, "surface")
+		b.ring:SetAllPoints(b)
+		UI.Ring(b.ring, 20)
+		UI.Box(b, 20, "surface")
 		local name = UI.Text(b, f.name, { size = 17, weight = "bold", width = W - 70 })
 		WoWMobile:PaintFont(name, f.id, 17, "bold")
 		name:SetPoint("TOPLEFT", b, "TOPLEFT", 16, -12)
@@ -223,8 +225,8 @@ app:AddScreen("font", { title = "Font", build = function(body)
 		WoWMobile:PaintFont(line, f.id, 13)
 		line:SetText("Black Lotus, 160g 71s, up 13.0% today")
 		line:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 16, 13)
-		b.check = UI.Glyph(b, "check", 18, "accent")
-		b.check:SetPoint("TOPRIGHT", b, "TOPRIGHT", -14, -12)
+		b.check = UI.Chosen(b, 24)
+		b.check:SetPoint("RIGHT", b, "RIGHT", -16, 0)
 		b:RegisterForClicks("LeftButtonUp")
 		b:SetScript("OnClick", function() app:PlaySound("tap") WoWMobile:SetLook({ font = f.id }) if app:IsOpen() then body.Draw() end end)
 		b.id = f.id
