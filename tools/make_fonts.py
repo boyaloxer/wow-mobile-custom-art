@@ -1,3 +1,5 @@
+# Copyright (C) 2026 boyaloxer
+# SPDX-License-Identifier: GPL-2.0-only
 """Makes the fonts in Fonts/ from open fonts. python3 tools/make_fonts.py <folder with the unpacked @expo-google-fonts packages>  (needs fonttools)
 The phone is laid out for Inter. So that another font can take its place everywhere, each is brought to Inter's measure:
   size    its small letters as tall as Inter's, but no text wider than it is in Inter

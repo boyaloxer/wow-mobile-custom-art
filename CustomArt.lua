@@ -1,3 +1,5 @@
+-- Copyright (C) 2026 boyaloxer
+-- SPDX-License-Identifier: GPL-2.0-only
 -- Custom Art: the player's own pictures on the phone and around it. The game can only show pictures that are in its folder in a form it
 -- knows, so the Charging Dock puts them there (the addon WoWMobile_ArtData). This app chooses among them and places the frame's buttons.
 local UI = WoWMobile.UI

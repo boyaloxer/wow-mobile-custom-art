@@ -93,6 +93,13 @@ A painted button works once you lay an invisible one over it, on your phone unde
 Any addon can add backgrounds, frames and buttons: see [DEVELOPERS.md](https://github.com/boyaloxer/wow-mobile/blob/main/DEVELOPERS.md).
 `python3 tools/test.py` runs the app in a simulated game.
 
-[GPL-2.0-only](LICENSE). The fonts in `Fonts/` are changed versions of Nunito, Lora, Alegreya, Grenze Gotisch, Comic Neue, Caveat, VT323,
+## License
+
+Copyright (C) 2026 boyaloxer. Free software under the [GPL-2.0-only](LICENSE).
+
+Forks are welcome. The license asks you to keep the copyright notices, say what you changed, and share your version's source under the same license.
+Please also link back here and give your version a name and an icon of its own, so nobody mistakes it for this one.
+
+The fonts in `Fonts/` are changed versions of Nunito, Lora, Alegreya, Grenze Gotisch, Comic Neue, Caveat, VT323,
 Inconsolata and Atkinson Hyperlegible, each under the SIL Open Font License beside it. Only
 their scale and line heights were changed.
