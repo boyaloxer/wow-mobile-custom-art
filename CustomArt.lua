@@ -1,7 +1,7 @@
 -- Custom Art: the player's own pictures on the phone and around it. The game can only show pictures that are in its folder in a form it
 -- knows, so the Charging Dock puts them there (the addon WoWMobile_ArtData). This app chooses among them and places the frame's buttons.
 local UI = WoWMobile.UI
-local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", mark = "Interface\\AddOns\\WoWMobile_CustomArt\\mark", color = { .49, .184, .271 }, version = "0.5", author = "WoW Mobile", tablet = true,
+local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", mark = "Interface\\AddOns\\WoWMobile_CustomArt\\mark", color = { .49, .184, .271 }, version = "0.6", author = "WoW Mobile", tablet = true,
 	onClose = function() WoWMobile:ShowButtonHandles(false) WoWMobile:HighlightFrame(false) end })
 app:SetTabs({ { screen = "main", label = "Background", glyph = "image" }, { screen = "frame", label = "Frame", glyph = "phone" }, { screen = "buttons", label = "Buttons", glyph = "circle" }, { screen = "font", label = "Font", glyph = "text" } })
 
@@ -63,7 +63,7 @@ local function grid(s, w, h, list, chosen, choose)
 				t.ring = CreateFrame("Frame", nil, t)
 				t.ring:SetPoint("TOPLEFT", -3, 3) t.ring:SetPoint("TOPRIGHT", 3, 3) t.ring:SetHeight(h + 6)
 				t.ring:SetFrameLevel(math.max(0, t:GetFrameLevel() - 1))
-				UI.Box(t.ring, 14, "accent")
+				UI.Ring(t.ring, 14)
 				t.pic = back:CreateTexture(nil, "ARTWORK")
 				t.pic:SetPoint("CENTER")
 				t.name = UI.Text(t, "", { size = 12, justify = "CENTER", width = w })
@@ -213,7 +213,7 @@ app:AddScreen("font", { title = "Font", build = function(body)
 		b.ring = CreateFrame("Frame", nil, b)
 		b.ring:SetPoint("TOPLEFT", -2, 2) b.ring:SetPoint("BOTTOMRIGHT", 2, -2)
 		b.ring:SetFrameLevel(math.max(0, b:GetFrameLevel() - 1))
-		UI.Box(b.ring, 16, "accent")
+		UI.Ring(b.ring, 16)
 		UI.Box(b, 14, "surface")
 		local name = UI.Text(b, f.name, { size = 17, weight = "bold", width = W - 70 })
 		WoWMobile:PaintFont(name, f.id, 17, "bold")
