@@ -4,7 +4,7 @@ Your own art on your phone. An app for [WoW Mobile](https://github.com/boyaloxer
 
 ![Custom Art: a phone with a frame of oak and iron, and a forest behind the screen](docs/custom-art.jpg)
 
-- **Backgrounds.** Any picture, for the home screen and the lock screen. Zoom it, move it, make it darker.
+- **Backgrounds.** Any picture, for the home screen and the lock screen. The glass takes its colors from it. Zoom it, move it, make it darker.
 - **Frames.** A picture with a hole for the screen becomes your phone.
 - **Fonts.** Eleven to choose from, or your own.
 - **Buttons.** Put the side button and the home button where you want them, or make them invisible to lay them over buttons in your art.

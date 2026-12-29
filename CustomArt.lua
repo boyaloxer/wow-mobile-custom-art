@@ -1,7 +1,7 @@
 -- Custom Art: the player's own pictures on the phone and around it. The game can only show pictures that are in its folder in a form it
 -- knows, so the Charging Dock puts them there (the addon WoWMobile_ArtData). This app chooses among them and places the frame's buttons.
 local UI = WoWMobile.UI
-local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", mark = "Interface\\AddOns\\WoWMobile_CustomArt\\mark", marks = true, color = { .49, .184, .271 }, version = "0.7", author = "WoW Mobile", tablet = true,
+local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", mark = "Interface\\AddOns\\WoWMobile_CustomArt\\mark", marks = true, color = { .49, .184, .271 }, version = "0.8", author = "WoW Mobile", tablet = true,
 	onClose = function() WoWMobile:ShowButtonHandles(false) WoWMobile:HighlightFrame(false) end })
 app:SetTabs({ { screen = "main", label = "Background", glyph = "image" }, { screen = "frame", label = "Frame", glyph = "phone" }, { screen = "buttons", label = "Buttons", glyph = "circle" }, { screen = "font", label = "Font", glyph = "text" } })
 
@@ -19,7 +19,8 @@ do
 	local D, AT = rawget(_G, "WoWMobile_ArtData"), "Interface\\AddOns\\WoWMobile_ArtData\\"
 	if type(D) == "table" and D.v == 1 then
 		for _, e in ipairs(D.walls or {}) do
-			pcall(WoWMobile.RegisterWallpaper, WoWMobile, { id = "art-" .. e.id, name = e.name, file = AT .. e.file, width = e.w, height = e.h })
+			pcall(WoWMobile.RegisterWallpaper, WoWMobile, { id = "art-" .. e.id, name = e.name, file = AT .. e.file, width = e.w, height = e.h,
+				glass = e.glass and AT .. e.glass or nil, page = e.page and AT .. e.page or nil, look = e.look }) -- (the Charging Dock 0.20 or newer)
 		end
 		for _, e in ipairs(D.fonts or {}) do -- measured by the dock
 			local function file(n) return type(n) == "string" and AT .. n or nil end
