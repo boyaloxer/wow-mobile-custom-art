@@ -16,8 +16,8 @@ Your own art on your phone. An app for [WoW Mobile](https://github.com/boyaloxer
 3. Restart the game, type `/phone` and open Custom Art.
 
 The fonts, buttons and built-in backgrounds work right away. Your own pictures and fonts are added with the
-[Charging Dock (WoW Mobile Companion App)](https://github.com/boyaloxer/wow-mobile-charging-dock), a small program for Windows and Mac. **It has no
-download yet**: until its first release you have to build it yourself.
+[Charging Dock (WoW Mobile Companion App)](https://github.com/boyaloxer/wow-mobile-charging-dock), a small program for Windows and Mac.
+**[Download the latest release](https://github.com/boyaloxer/wow-mobile-charging-dock/releases/latest)** (the Mac build has not been tried on a real Mac).
 
 ## Adding your own
 
