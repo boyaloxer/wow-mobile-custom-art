@@ -2,7 +2,7 @@
 
 Your own art on your phone. An app for [WoW Mobile](https://github.com/boyaloxer/wow-mobile), in World of Warcraft: Forever.
 
-![Your own frame and background, the backgrounds page and the fonts](docs/custom-art.jpg)
+![Custom Art: a phone with a frame of oak and iron, and a forest behind the screen](docs/custom-art.jpg)
 
 - **Backgrounds.** Any picture, for the home screen and the lock screen. Zoom it, move it, make it darker.
 - **Frames.** A picture with a hole for the screen becomes your phone.
