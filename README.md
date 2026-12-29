@@ -1,24 +1,29 @@
-# Custom Art for WoW Mobile
+# WoW Mobile: Custom Art
 
-Your own art on your [WoW Mobile](https://github.com/boyaloxer/wow-mobile) phone: behind the screen, on the lock screen, and as the phone itself.
+Your own art on your phone. An app for [WoW Mobile](https://github.com/boyaloxer/wow-mobile), in World of Warcraft: Forever.
 
-- **Backgrounds.** Any picture. Zoom it, move it, make it darker.
-- **Frames.** A picture with a hole for the screen becomes your phone. The screen takes the shape of the hole: slim, wide or odd.
-- **Fonts.** Eleven for the whole phone, and any .ttf of your own. Each is sized so that everything still fits.
-- **Buttons.** Drag the side button and the home button where you want them, on any phone. Make them invisible to lay them over buttons in your art.
+![Your own frame and background, the backgrounds page and the fonts](docs/custom-art.jpg)
 
-## How to add a picture
+- **Backgrounds.** Any picture, for the home screen and the lock screen. Zoom it, move it, make it darker.
+- **Frames.** A picture with a hole for the screen becomes your phone.
+- **Fonts.** Eleven to choose from, or your own.
+- **Buttons.** Put the side button and the home button where you want them, or make them invisible to lay them over buttons in your art.
 
-1. Get [WoW Mobile](https://github.com/boyaloxer/wow-mobile), this addon, and the
-   [Charging Dock](https://github.com/boyaloxer/wow-mobile-market/tree/main/dock) for your computer.
-2. In the Charging Dock open **Custom Art** and add your pictures. It turns them into what the game can show. They stay on your computer.
-3. Restart WoW. The game only finds new pictures when it starts.
-4. On your phone, open Custom Art and choose.
+## Install
 
-### Fonts
+1. Install [WoW Mobile](https://github.com/boyaloxer/wow-mobile).
+2. Press **Code**, then **Download ZIP**. Put the folder from it in `World of Warcraft/_forever_/Interface/AddOns` and rename it to `WoWMobile_CustomArt`.
+3. Restart the game, type `/phone` and open Custom Art.
 
-Add a `.ttf` file in the Charging Dock under **Custom Art**. It is measured and sized to fit the phone. If the font comes in more weights, add its medium
-and bold files too: they are put together by themselves. It needs all the usual letters, digits and signs. `.otf` files don't work.
+The fonts, buttons and built-in backgrounds work right away. Your own pictures and fonts are added with the
+[Charging Dock (WoW Mobile Companion App)](https://github.com/boyaloxer/wow-mobile-market/tree/main/dock), a small program for Windows and Mac. **It has no
+download yet**: until its first release you have to build it yourself.
+
+## Adding your own
+
+In the Charging Dock open **Custom Art** and add your files, then restart the game: it only finds new pictures when it starts. They stay on your computer.
+
+Fonts have to be `.ttf`. If yours comes in medium and bold too, add all of them.
 
 ## Sizes
 
@@ -29,8 +34,7 @@ and bold files too: they are put together by themselves. It needs all the usual 
 | Phone background | 1024 x 2160 | |
 | Tablet background | 1536 x 2048 | |
 
-These are good starting points, not rules: the Charging Dock measures the opening, and the screen takes its shape. Anything over 2048 pixels on a side
-is made smaller. You can add up to 60 pictures.
+These are good starting points, not rules: the screen takes the shape of your opening.
 
 What makes a frame work:
 
@@ -42,9 +46,10 @@ What makes a frame work:
 
 ## Making art with an AI
 
-Copy one of these and put your idea in the brackets.
+Open one of these, copy it, and put your idea in the brackets.
 
-**Phone frame**
+<details>
+<summary><b>Phone frame</b></summary>
 
 ```text
 Create a decorative phone frame: [carved oak with iron corners and glowing blue runes].
@@ -58,7 +63,10 @@ Optional: paint a round home button centered below the opening, about 90 pixels 
 Keep details bold and high contrast, because it will be shown small.
 ```
 
-**Background**
+</details>
+
+<details>
+<summary><b>Background</b></summary>
 
 ```text
 Create a phone wallpaper: [a misty elven forest at night].
@@ -70,6 +78,8 @@ Keep the top third and bottom sixth calm and fairly dark, because white text and
 Avoid busy detail and bright white areas.
 ```
 
+</details>
+
 For a tablet, use the sizes from the table.
 
 Many AIs can't make real transparency, and some paint a gray checkerboard instead. Then ask for "the opening and everything outside the frame filled with
@@ -80,9 +90,9 @@ A painted button works once you lay an invisible one over it, on your phone unde
 
 ## For developers
 
-This app only uses what every addon can: see *Backgrounds, frames and buttons* in the phone's
-[DEVELOPERS.md](https://github.com/boyaloxer/wow-mobile/blob/main/DEVELOPERS.md). `python3 tools/test.py` checks it in a simulated game.
+Any addon can add backgrounds, frames and buttons: see [DEVELOPERS.md](https://github.com/boyaloxer/wow-mobile/blob/main/DEVELOPERS.md).
+`python3 tools/test.py` runs the app in a simulated game.
 
-License: GPL-2.0-only. The fonts in `Fonts/` are changed versions of Nunito, Lora, Alegreya, Grenze Gotisch, Comic Neue, Caveat, VT323,
-Inconsolata and Atkinson Hyperlegible, each under the SIL Open Font License beside it. `tools/make_fonts.py` makes them: it only changes their scale
-and line heights, so that each takes the room Inter takes.
+[GPL-2.0-only](LICENSE). The fonts in `Fonts/` are changed versions of Nunito, Lora, Alegreya, Grenze Gotisch, Comic Neue, Caveat, VT323,
+Inconsolata and Atkinson Hyperlegible, each under the SIL Open Font License beside it. Only
+their scale and line heights were changed.
