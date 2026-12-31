@@ -7,5 +7,6 @@
 ## X-Copyright: (C) 2026 boyaloxer
 ## Dependencies: WoWMobile
 ## IconTexture: Interface\AddOns\WoWMobile_CustomArt\icon
+## Group: WoWMobile
 
 CustomArt.lua
