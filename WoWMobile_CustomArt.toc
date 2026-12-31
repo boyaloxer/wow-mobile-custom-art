@@ -2,7 +2,7 @@
 ## Title: WoW Mobile: Custom Art
 ## Notes: Your own pictures behind the screen, your own frame around it, and its buttons where you want them. The Charging Dock brings the pictures in.
 ## Author: boyaloxer
-## Version: 0.10
+## Version: 0.11
 ## X-License: GPL-2.0-only
 ## X-Copyright: (C) 2026 boyaloxer
 ## Dependencies: WoWMobile

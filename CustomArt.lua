@@ -3,7 +3,7 @@
 -- Custom Art: the player's own pictures on the phone and around it. The game can only show pictures that are in its folder in a form it
 -- knows, so the Charging Dock puts them there (the addon WoWMobile_ArtData). This app chooses among them and places the frame's buttons.
 local UI = WoWMobile.UI
-local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", mark = "Interface\\AddOns\\WoWMobile_CustomArt\\mark", marks = true, color = { .49, .184, .271 }, version = "0.10", author = "WoW Mobile", tablet = true,
+local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", mark = "Interface\\AddOns\\WoWMobile_CustomArt\\mark", marks = true, color = { .49, .184, .271 }, version = "0.11", author = "WoW Mobile", tablet = true,
 	onClose = function() WoWMobile:ShowButtonHandles(false) WoWMobile:HighlightFrame(false) end })
 app:SetTabs({ { screen = "main", label = "Background", glyph = "image" }, { screen = "frame", label = "Frame", glyph = "phone" }, { screen = "buttons", label = "Buttons", glyph = "circle" }, { screen = "font", label = "Font", glyph = "text" } })
 
@@ -194,7 +194,7 @@ end, onShow = function(body) body.Draw() WoWMobile:HighlightFrame() end, onHide 
 app:AddScreen("buttons", { title = "Buttons", build = function(body)
 	local s = UI.Scroll(body)
 	local W = body:GetWidth() - 32
-	s:Paragraph("Drag the marked buttons on the frame to where you want them. Every frame remembers its own.")
+	s:Paragraph("The buttons on the frame light up for a moment. Drag them to where you want them. Every frame remembers its own.")
 	body.all = {}
 	for _, b in ipairs({ { "side", "Side button", "Puts your phone away." }, { "home", "Home button", "Goes home, like the bar at the bottom of the screen. The bar comes back when this is off." } }) do
 		s:Heading(b[2])
