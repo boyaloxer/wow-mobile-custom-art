@@ -3,7 +3,7 @@
 -- Custom Art: the player's own pictures on the phone and around it. The game can only show pictures that are in its folder in a form it
 -- knows, so the Charging Dock puts them there (the addon WoWMobile_ArtData). This app chooses among them and places the frame's buttons.
 local UI = WoWMobile.UI
-local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", mark = "Interface\\AddOns\\WoWMobile_CustomArt\\mark", marks = true, color = { .49, .184, .271 }, version = "0.9", author = "WoW Mobile", tablet = true,
+local app = WoWMobile:RegisterApp({ id = "customart", name = "Custom Art", icon = "Interface\\AddOns\\WoWMobile_CustomArt\\icon", mark = "Interface\\AddOns\\WoWMobile_CustomArt\\mark", marks = true, color = { .49, .184, .271 }, version = "0.10", author = "WoW Mobile", tablet = true,
 	onClose = function() WoWMobile:ShowButtonHandles(false) WoWMobile:HighlightFrame(false) end })
 app:SetTabs({ { screen = "main", label = "Background", glyph = "image" }, { screen = "frame", label = "Frame", glyph = "phone" }, { screen = "buttons", label = "Buttons", glyph = "circle" }, { screen = "font", label = "Font", glyph = "text" } })
 
@@ -13,6 +13,16 @@ for _, f in ipairs({ { "rounded", "Rounded" }, { "book", "Book" }, { "tale", "Ta
 	WoWMobile:RegisterFont({ id = f[1], name = f[2], regular = at .. "-Regular.ttf", medium = at .. "-Medium.ttf", bold = at .. "-Bold.ttf", cyrillic = f[3] })
 end
 WoWMobile:RegisterFont({ id = "wow", name = "World of Warcraft", regular = "Fonts\\FRIZQT__.TTF", cyrillic = false, fit = true }) -- the game's own, as it comes
+
+-- What comes with it, all drawn by tools/make_art.py
+do
+	local AT = "Interface\\AddOns\\WoWMobile_CustomArt\\Art\\"
+	WoWMobile:RegisterWallpaper({ id = "forest", name = "Forest", file = AT .. "forest", width = 1024, height = 2160, y = .15, glass = AT .. "glass\\forest", page = AT .. "glass\\page_forest",
+		look = { ink = { 0.928, 0.970, 0.980 }, head = { 0.928, 0.970, 0.980 }, acc = { 0.502, 0.773, 0.795 }, on = { 0.012, 0.102, 0.109 }, hi = { 0.640, 0.914, 0.937 }, mark = { 0.475, 0.897, 0.931 }, cover = { 0.000, 0.064, 0.080 }, back = { 0.089, 0.177, 0.194 }, shade = 0.00 } })
+	WoWMobile:RegisterModel({ id = "oak", name = "Runed oak", file = AT .. "oak", mask = AT .. "oak_mask", width = 1024, height = 1536, screen = { 218, 130, 806, 1370 }, corner = 44, button = { 512, 1440, 74 } })
+	WoWMobile:RegisterModel({ id = "oak-wide", name = "Oak tablet", file = AT .. "oak_wide", mask = AT .. "oak_wide_mask", width = 1024, height = 1280, screen = { 122, 118, 902, 1158 }, corner = 44, button = { 512, 1206, 74 } })
+end
+local function mine(id) return id:find("^art%-") ~= nil end -- the player's own, from the dock
 
 -- what the dock brought
 do
@@ -107,7 +117,7 @@ app:AddScreen("main", { title = "Custom Art", build = function(body)
 	local pics = grid(s, across, nil, wallTile, function()
 		local l = {}
 		if where == "lock" then l[1] = { id = false, name = "Same", pic = WoWMobile:GetLook().wallpaper } end
-		for own = 1, 2 do for _, e in ipairs(WoWMobile:GetWallpapers()) do if e.own == (own == 1) then l[#l + 1] = { id = e.id, name = e.name } end end end
+		for own = 1, 2 do for _, e in ipairs(WoWMobile:GetWallpapers()) do if mine(e.id) == (own == 1) then l[#l + 1] = { id = e.id, name = e.name } end end end
 		return l
 	end, used, function(id)
 		if where == "home" then WoWMobile:SetLook({ wallpaper = id }) else WoWMobile:SetLook({ lockWallpaper = id }) end
@@ -122,8 +132,8 @@ app:AddScreen("main", { title = "Custom Art", build = function(body)
 		part[#part + 1] = { h, sl }
 	end
 	local reset = s:Add(UI.Button(s.body, { text = "As it was", style = "soft", onClick = function()
-		local own = now():find("^art%-")
-		WoWMobile:SetPicture(now(), { x = .5, y = own and .5 or .6, zoom = 1, dim = 0 })
+		local own = mine(now())
+		WoWMobile:SetPicture(now(), { x = .5, y = own and .5 or now() == "forest" and .15 or .6, zoom = 1, dim = 0 })
 		body.Draw()
 	end }), 16)
 	local lock = s:Paragraph("The lock screen is off. You can turn it on in Settings.")
@@ -148,7 +158,7 @@ app:AddScreen("frame", { title = "Frame", build = function(body)
 		return function()
 			local l = {}
 			for _, m in ipairs(WoWMobile:GetModels()) do
-				if m.own == which then
+				if mine(m.id) == which then
 					l[#l + 1] = { id = m.id, name = m.name }
 				end
 			end
@@ -212,7 +222,7 @@ app:AddScreen("font", { title = "Font", build = function(body)
 	local rows = {}
 	s:Paragraph("For the whole phone and every app on it. Each one is sized so that everything still fits.")
 	local fonts = {}
-	for own = 1, 2 do for _, f in ipairs(WoWMobile:GetFonts()) do if (f.id:find("^art%-") ~= nil) == (own == 1) then fonts[#fonts + 1] = f end end end -- the player's own first
+	for own = 1, 2 do for _, f in ipairs(WoWMobile:GetFonts()) do if mine(f.id) == (own == 1) then fonts[#fonts + 1] = f end end end -- the player's own first
 	for _, f in ipairs(fonts) do
 		local b = CreateFrame("Button", nil, s.body)
 		b:SetSize(W, 66)

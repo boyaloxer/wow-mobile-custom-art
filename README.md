@@ -15,7 +15,7 @@ Your own art on your phone. An app for [WoW Mobile](https://github.com/boyaloxer
 2. Press **Code**, then **Download ZIP**. Put the folder from it in `World of Warcraft/_forever_/Interface/AddOns` and rename it to `WoWMobile_CustomArt`.
 3. Restart the game, type `/phone` and open Custom Art.
 
-The fonts, buttons and built-in backgrounds work right away. Your own pictures and fonts are added with the
+A runed oak frame, for the phone and for a tablet, and a forest at night come with it. They, the fonts and the buttons work right away. Your own pictures and fonts are added with the
 [Charging Dock (WoW Mobile Companion App)](https://github.com/boyaloxer/wow-mobile-charging-dock), a small program for Windows and Mac.
 **[Download the latest release](https://github.com/boyaloxer/wow-mobile-charging-dock/releases/latest)** (the dock runs on a Mac, but adding pictures has not been tried there yet).
 
