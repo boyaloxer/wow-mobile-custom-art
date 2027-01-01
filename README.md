@@ -103,3 +103,5 @@ Please also link back here and give your version a name and an icon of its own, 
 The fonts in `Fonts/` are changed versions of Nunito, Lora, Alegreya, Grenze Gotisch, Comic Neue, Caveat, VT323,
 Inconsolata and Atkinson Hyperlegible, each under the SIL Open Font License beside it. Only
 their scale and line heights were changed.
+
+Not affiliated with Blizzard Entertainment.
